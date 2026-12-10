@@ -1,0 +1,167 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#11100f">
+<title>TonyHatsOficial | Perfumería</title>
+<style>
+:root{--bg:#11100f;--panel:#1c1a18;--gold:#c8a96b;--cream:#f4efe5;--muted:#aaa39a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--cream);font-family:Arial,sans-serif}
+header{padding:25px 6%;border-bottom:1px solid #39332a;display:flex;justify-content:space-between;align-items:center}
+.logo{font-family:Georgia,serif;font-size:25px;letter-spacing:2px;color:var(--gold)}
+.logo small{display:block;font:10px Arial;letter-spacing:4px;text-align:center;margin-top:5px}
+header span{font-size:12px;color:var(--muted)}
+.hero{text-align:center;padding:75px 20px 55px;background:radial-gradient(ellipse at center,#342a1c 0%,#11100f 70%)}
+.hero p{color:var(--gold);letter-spacing:4px;font-size:11px}
+.hero h1{font:clamp(38px,7vw,68px) Georgia,serif;margin:15px 0}
+.hero h2{font:normal 16px Arial;color:var(--muted)}
+.gold{color:var(--gold)}
+main{max-width:1150px;margin:auto;padding:35px 20px}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;margin:25px 0}
+input,select,button{font:inherit;border-radius:5px;padding:12px;background:#211f1c;color:var(--cream);border:1px solid #514536}
+input{flex:1;min-width:190px}
+button{cursor:pointer}
+button:hover{border-color:var(--gold)}
+.section-title{font:30px Georgia,serif}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.product{background:var(--panel);border:1px solid #39332a;border-radius:8px;overflow:hidden}
+.photo{height:190px;background:linear-gradient(145deg,#30291f,#171513);display:grid;place-items:center;color:var(--gold);font:45px Georgia,serif}
+.info{padding:18px}
+.brand{font-size:10px;letter-spacing:2px;color:var(--gold)}
+.info h3{font:22px Georgia,serif;margin:9px 0}
+.info p{font-size:13px;color:var(--muted);line-height:1.5;min-height:38px}
+.price{font-size:19px;margin:15px 0;color:var(--gold)}
+.info button{width:100%;background:transparent;border-color:var(--gold)}
+.empty{text-align:center;padding:45px 15px;color:var(--muted);border:1px dashed #514536;border-radius:8px;grid-column:1/-1}
+.order{margin-top:50px;padding:25px;background:var(--panel);border:1px solid #514536;border-radius:8px}
+.order h2{font:26px Georgia,serif}
+.order-item{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #39332a}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.actions button{flex:1}
+footer{text-align:center;padding:35px;color:var(--muted);font-size:12px;border-top:1px solid #39332a;margin-top:50px}
+@media(max-width:600px){header{padding:20px;flex-direction:column;gap:10px}.hero{padding-top:55px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">TONY HATS<small>OFICIAL</small></div>
+  <span>CATÁLOGO EXCLUSIVO DE PERFUMERÍA</span>
+</header>
+
+<section class="hero">
+  <p>FRAGANCIAS SELECCIONADAS</p>
+  <h1>El arte de <span class="gold">dejar huella</span></h1>
+  <h2>Descubre tu próxima fragancia favorita.</h2>
+</section>
+
+<main>
+  <h2 class="section-title">Nuestra colección</h2>
+  <p style="color:var(--muted)">Explora las fragancias disponibles y prepara tu selección.</p>
+
+  <div class="toolbar">
+    <input id="search" placeholder="Buscar perfume o marca..." oninput="render()">
+    <select id="category" onchange="render()">
+      <option value="Todos">Todas las categorías</option>
+      <option value="Hombre">Hombre</option>
+      <option value="Mujer">Mujer</option>
+      <option value="Unisex">Unisex</option>
+    </select>
+  </div>
+
+  <div class="products" id="products"></div>
+
+  <section class="order">
+    <h2>Mi selección</h2>
+    <div id="orderList" style="color:var(--muted)">Todavía no has agregado perfumes.</div>
+    <div class="actions">
+      <button onclick="copyOrder()">Copiar mi lista</button>
+      <button onclick="downloadOrder()">Descargar lista</button>
+      <button onclick="window.print()">Imprimir / Guardar PDF</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  TONYHATSOFICIAL · PERFUMERÍA<br><br>
+  Elegancia en cada esencia.
+</footer>
+
+<script>
+const perfumes = [
+  // Aquí agregaremos tus perfumes reales, fotografías y precios.
+];
+
+const selection = {};
+
+function render(){
+  const term=document.getElementById("search").value.toLowerCase();
+  const cat=document.getElementById("category").value;
+  const filtered=perfumes.filter(p=>
+    (p.name+" "+p.brand).toLowerCase().includes(term) &&
+    (cat==="Todos" || p.category===cat)
+  );
+  const area=document.getElementById("products");
+  area.innerHTML=filtered.length ? filtered.map(p=>`
+    <article class="product">
+      <div class="photo">${p.image ? `<img src="${p.image}" alt="${p.name}" style="width:100%;height:100%;object-fit:contain">` : "TH"}</div>
+      <div class="info">
+        <div class="brand">${p.brand}</div>
+        <h3>${p.name}</h3>
+        <p>${p.size} · ${p.category}</p>
+        <div class="price">$${Number(p.price).toFixed(2)}</div>
+        <button onclick="add('${p.id}')">Agregar a mi selección</button>
+      </div>
+    </article>`).join("") :
+    `<div class="empty">Estamos preparando nuestra colección.<br>Pronto encontrarás aquí tus fragancias favoritas.</div>`;
+  renderOrder();
+}
+
+function add(id){
+  selection[id]=(selection[id]||0)+1;
+  renderOrder();
+}
+
+function renderOrder(){
+  const items=Object.entries(selection).filter(([id,q])=>q>0);
+  const area=document.getElementById("orderList");
+  if(!items.length){area.textContent="Todavía no has agregado perfumes.";return;}
+  area.innerHTML=items.map(([id,q])=>{
+    const p=perfumes.find(x=>x.id===id);
+    return `<div class="order-item"><span>${p.name} × ${q}</span><button onclick="removeItem('${id}')">Quitar</button></div>`;
+  }).join("");
+}
+
+function removeItem(id){delete selection[id];renderOrder();}
+
+function orderText(){
+  return "MI SELECCIÓN - TONYHATSOFICIAL\n\n"+
+  Object.entries(selection).filter(([id,q])=>q>0).map(([id,q])=>{
+    const p=perfumes.find(x=>x.id===id);
+    return `${p.name} | ${p.size} | Cantidad: ${q} | $${(p.price*q).toFixed(2)}`;
+  }).join("\n");
+}
+
+function copyOrder(){
+  const text=orderText();
+  if(text.includes("Cantidad:")) navigator.clipboard.writeText(text).then(()=>alert("¡Lista copiada!"));
+  else alert("Agrega algún perfume primero.");
+}
+
+function downloadOrder(){
+  const text=orderText();
+  if(!text.includes("Cantidad:")){alert("Agrega algún perfume primero.");return;}
+  const blob=new Blob([text],{type:"text/plain;charset=utf-8"});
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="mi-seleccion-TonyHatsOficial.txt";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+render();
+</script>
+</body>
+</html>
